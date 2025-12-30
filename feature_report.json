@@ -1,0 +1,45 @@
+{
+  "summary": {
+    "total_features": 4,
+    "files_modified": 13,
+    "high_risk_changes": 2
+  },
+  "features": [
+    {
+      "id": 1,
+      "feature_name": "Quoted replies",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": ["src/App.tsx", "src/components/ChatWindow.tsx", "src/components/MessageBubble.tsx", "src/components/MessageInput.tsx", "src/types/index.ts"],
+      "ui_scope": "Chat window and composer",
+      "implementation_notes": "Reply actions on bubbles, reply preview bar, quote metadata stored on send, and scroll-to-original behavior using message refs.",
+      "regression_risk": "High"
+    },
+    {
+      "id": 2,
+      "feature_name": "Image messages",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": ["src/components/MessageInput.tsx", "src/components/MessageBubble.tsx", "src/components/ConversationItem.tsx", "src/types/index.ts", "src/App.tsx"],
+      "ui_scope": "Composer, message bubbles, conversation list",
+      "implementation_notes": "Attachment button with preview, 5MB guard, caption support, bubble rendering with click-to-open, and image-aware last message preview.",
+      "regression_risk": "High"
+    },
+    {
+      "id": 3,
+      "feature_name": "Emoji picker",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": ["src/components/MessageInput.tsx"],
+      "ui_scope": "Composer",
+      "implementation_notes": "Popover with 24+ emoji, outside-click close, caret-position insertion, auto-close on select.",
+      "regression_risk": "Medium"
+    },
+    {
+      "id": 4,
+      "feature_name": "Profile entry points",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": ["src/App.tsx", "src/components/ChatWindow.tsx", "src/components/MessageBubble.tsx", "src/components/ContactPanel.tsx"],
+      "ui_scope": "Chat header, message bubbles, contact panel",
+      "implementation_notes": "Avatar/name clicks update selected profile and switch to contact panel on mobile/tablet while keeping desktop panel in sync.",
+      "regression_risk": "Medium"
+    }
+  ]
+}

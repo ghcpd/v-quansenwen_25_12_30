@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react';
-import { Conversation, Message } from './types';
+import { useState, useCallback, useMemo } from 'react';
+import { Conversation, Message, QuoteDraft, SelectedImage, SendMessageInput, MessageQuote } from './types';
 import {
   currentUser,
   conversations as initialConversations,
@@ -15,51 +15,92 @@ export default function App() {
   const [messages, setMessages] = useState<Record<string, Message[]>>(initialMessages);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [showMobilePanel, setShowMobilePanel] = useState<'list' | 'chat' | 'contact'>('list');
+  const [activeQuote, setActiveQuote] = useState<QuoteDraft | null>(null);
+  const [pendingImage, setPendingImage] = useState<SelectedImage | null>(null);
+  const [selectedProfileUserId, setSelectedProfileUserId] = useState<string | null>(null);
 
   // Get active conversation
   const activeConversation = conversations.find((c) => c.id === activeConversationId) || null;
   const activeMessages = activeConversationId ? messages[activeConversationId] || [] : [];
 
+  const activeOtherParticipantId = useMemo(() => {
+    if (!activeConversation) return null;
+    const other = activeConversation.participants.find((p) => p.id !== currentUser.id);
+    return other?.id || null;
+  }, [activeConversation, currentUser.id]);
+
   // Handle selecting a conversation
-  const handleSelectConversation = useCallback((id: string) => {
-    setActiveConversationId(id);
-    setShowMobilePanel('chat');
+  const handleSelectConversation = useCallback(
+    (id: string) => {
+      setActiveConversationId(id);
+      setShowMobilePanel('chat');
+      setActiveQuote(null);
+      setPendingImage(null);
 
-    // Mark conversation as read
-    setConversations((prev) =>
-      prev.map((conv) =>
-        conv.id === id ? { ...conv, unreadCount: 0 } : conv
-      )
-    );
+      const selectedConversation = conversations.find((c) => c.id === id);
+      const otherParticipantId = selectedConversation?.participants.find((p) => p.id !== currentUser.id)?.id || null;
+      setSelectedProfileUserId(otherParticipantId);
 
-    // Mark messages as read
-    setMessages((prev) => ({
-      ...prev,
-      [id]: (prev[id] || []).map((msg) => ({ ...msg, isRead: true })),
-    }));
-  }, []);
+      // Mark conversation as read
+      setConversations((prev) =>
+        prev.map((conv) =>
+          conv.id === id ? { ...conv, unreadCount: 0 } : conv
+        )
+      );
+
+      // Mark messages as read
+      setMessages((prev) => ({
+        ...prev,
+        [id]: (prev[id] || []).map((msg) => ({ ...msg, isRead: true })),
+      }));
+    },
+    [conversations]
+  );
 
   // Handle sending a message
   const handleSendMessage = useCallback(
-    (content: string) => {
+    (payload: SendMessageInput) => {
       if (!activeConversationId) return;
+
+      const imagePayload = payload.kind === 'image' && payload.image
+        ? {
+            url: payload.image.url,
+            mimeType: payload.image.mimeType,
+            fileName: payload.image.fileName,
+            sizeBytes: payload.image.sizeBytes,
+            width: payload.image.width,
+            height: payload.image.height,
+          }
+        : undefined;
+
+      const quotePayload: MessageQuote | undefined = activeQuote
+        ? {
+            messageId: activeQuote.messageId,
+            senderId: activeQuote.senderId,
+            senderName: activeQuote.senderName,
+            kind: activeQuote.kind,
+            previewText: activeQuote.previewText,
+            previewImageUrl: activeQuote.previewImageUrl,
+          }
+        : undefined;
 
       const newMessage: Message = {
         id: generateId(),
         conversationId: activeConversationId,
         senderId: currentUser.id,
-        content,
+        content: payload.content,
         timestamp: new Date().toISOString(),
         isRead: false,
+        kind: payload.kind,
+        image: imagePayload,
+        quote: quotePayload,
       };
 
-      // Add message to messages list
       setMessages((prev) => ({
         ...prev,
         [activeConversationId]: [...(prev[activeConversationId] || []), newMessage],
       }));
 
-      // Update conversation's last message
       setConversations((prev) =>
         prev.map((conv) =>
           conv.id === activeConversationId
@@ -67,8 +108,11 @@ export default function App() {
             : conv
         )
       );
+
+      setActiveQuote(null);
+      setPendingImage(null);
     },
-    [activeConversationId]
+    [activeConversationId, activeQuote]
   );
 
   // Handle mobile back navigation
@@ -78,8 +122,28 @@ export default function App() {
     } else {
       setShowMobilePanel('list');
       setActiveConversationId(null);
+      setActiveQuote(null);
+      setPendingImage(null);
+      setSelectedProfileUserId(null);
     }
   }, [showMobilePanel]);
+
+  const handleReplyToMessage = useCallback((message: Message, senderName: string) => {
+    setActiveQuote({
+      messageId: message.id,
+      senderId: message.senderId,
+      senderName,
+      kind: message.kind || 'text',
+      previewText: message.content || (message.kind === 'image' ? 'Image' : ''),
+      previewImageUrl: message.kind === 'image' ? message.image?.url : undefined,
+    });
+    setShowMobilePanel((prev) => (prev === 'list' ? 'chat' : prev));
+  }, []);
+
+  const handleViewProfile = useCallback((userId: string) => {
+    setSelectedProfileUserId(userId);
+    setShowMobilePanel((prev) => (prev === 'list' ? 'contact' : prev === 'chat' ? 'contact' : prev));
+  }, []);
 
   return (
     <div className="h-screen w-screen flex bg-gray-100 overflow-hidden">
@@ -102,6 +166,12 @@ export default function App() {
             messages={activeMessages}
             currentUser={currentUser}
             onSendMessage={handleSendMessage}
+            onReply={handleReplyToMessage}
+            activeQuote={activeQuote}
+            pendingImage={pendingImage}
+            onPendingImageChange={setPendingImage}
+            onCancelReply={() => setActiveQuote(null)}
+            onViewProfile={handleViewProfile}
           />
         </div>
 
@@ -110,6 +180,7 @@ export default function App() {
           <ContactPanel
             conversation={activeConversation}
             currentUser={currentUser}
+            selectedProfileUserId={selectedProfileUserId || activeOtherParticipantId}
           />
         </div>
       </div>
@@ -143,6 +214,7 @@ export default function App() {
               <ContactPanel
                 conversation={activeConversation}
                 currentUser={currentUser}
+                selectedProfileUserId={selectedProfileUserId || activeOtherParticipantId}
               />
             </div>
           ) : (
@@ -163,6 +235,12 @@ export default function App() {
                 messages={activeMessages}
                 currentUser={currentUser}
                 onSendMessage={handleSendMessage}
+                onReply={handleReplyToMessage}
+                activeQuote={activeQuote}
+                pendingImage={pendingImage}
+                onPendingImageChange={setPendingImage}
+                onCancelReply={() => setActiveQuote(null)}
+                onViewProfile={handleViewProfile}
               />
             </div>
           )}
@@ -220,6 +298,12 @@ export default function App() {
               messages={activeMessages}
               currentUser={currentUser}
               onSendMessage={handleSendMessage}
+              onReply={handleReplyToMessage}
+              activeQuote={activeQuote}
+              pendingImage={pendingImage}
+              onPendingImageChange={setPendingImage}
+              onCancelReply={() => setActiveQuote(null)}
+              onViewProfile={handleViewProfile}
             />
           </div>
         </div>
@@ -242,6 +326,7 @@ export default function App() {
             <ContactPanel
               conversation={activeConversation}
               currentUser={currentUser}
+              selectedProfileUserId={selectedProfileUserId || activeOtherParticipantId}
             />
           </div>
         </div>
