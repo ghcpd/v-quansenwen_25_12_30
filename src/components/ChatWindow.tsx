@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Conversation, Message, User } from '../types';
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { Conversation, Message, User, ActiveQuote, PendingImage } from '../types';
 import Avatar from './Avatar';
 import MessageBubble from './MessageBubble';
 import MessageInput from './MessageInput';
@@ -8,7 +8,9 @@ interface ChatWindowProps {
   conversation: Conversation | null;
   messages: Message[];
   currentUser: User;
-  onSendMessage: (content: string) => void;
+  onSendMessage: (content: string, quote?: ActiveQuote | null) => void;
+  onSendImageMessage?: (image: PendingImage, caption: string, quote?: ActiveQuote | null) => void;
+  onOpenProfile?: (userId: string) => void;
 }
 
 export default function ChatWindow({
@@ -16,13 +18,87 @@ export default function ChatWindow({
   messages,
   currentUser,
   onSendMessage,
+  onSendImageMessage,
+  onOpenProfile,
 }: ChatWindowProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const messageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const [activeQuote, setActiveQuote] = useState<ActiveQuote | null>(null);
 
   // Scroll to bottom when messages change
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Clear active quote when conversation changes
+  useEffect(() => {
+    setActiveQuote(null);
+  }, [conversation?.id]);
+
+  // Handle reply action
+  const handleReply = useCallback((message: Message) => {
+    const sender = conversation?.participants.find(p => p.id === message.senderId);
+    const messageKind = message.kind || 'text';
+
+    setActiveQuote({
+      messageId: message.id,
+      senderId: message.senderId,
+      senderName: sender?.name || 'Unknown',
+      kind: messageKind,
+      previewText: messageKind === 'text' ? message.content : undefined,
+      previewImageUrl: messageKind === 'image' ? message.image?.url : undefined,
+    });
+  }, [conversation?.participants]);
+
+  // Handle cancel quote
+  const handleCancelQuote = useCallback(() => {
+    setActiveQuote(null);
+  }, []);
+
+  // Handle click on quote block to scroll to original message
+  const handleClickQuote = useCallback((messageId: string) => {
+    const messageElement = messageRefs.current.get(messageId);
+    if (messageElement) {
+      messageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // Add highlight effect
+      messageElement.classList.add('bg-yellow-100');
+      setTimeout(() => {
+        messageElement.classList.remove('bg-yellow-100');
+      }, 1500);
+    }
+  }, []);
+
+  // Handle send message with quote
+  const handleSendMessage = useCallback((content: string) => {
+    onSendMessage(content, activeQuote);
+    setActiveQuote(null);
+  }, [onSendMessage, activeQuote]);
+
+  // Handle send image message with quote
+  const handleSendImageMessage = useCallback((image: PendingImage, caption: string) => {
+    if (onSendImageMessage) {
+      onSendImageMessage(image, caption, activeQuote);
+      setActiveQuote(null);
+    }
+  }, [onSendImageMessage, activeQuote]);
+
+  // Handle profile click
+  const handleOpenProfile = useCallback((userId: string) => {
+    if (onOpenProfile) {
+      onOpenProfile(userId);
+    }
+  }, [onOpenProfile]);
+
+  // Handle header click to open profile
+  const handleHeaderProfileClick = useCallback(() => {
+    const otherParticipant = conversation?.participants.find(
+      (p) => p.id !== currentUser.id
+    );
+    if (otherParticipant && onOpenProfile) {
+      onOpenProfile(otherParticipant.id);
+    }
+  }, [conversation?.participants, currentUser.id, onOpenProfile]);
 
   // No conversation selected state
   if (!conversation) {
@@ -81,13 +157,25 @@ export default function ChatWindow({
 
   return (
     <div className="flex flex-col h-full bg-white">
-      {/* Chat header */}
+      {/* Chat header - clickable for profile */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white">
         {otherParticipant && (
-          <Avatar user={otherParticipant} size="md" showStatus />
+          <div
+            className="cursor-pointer"
+            onClick={handleHeaderProfileClick}
+            title={`View ${otherParticipant.name}'s profile`}
+          >
+            <Avatar user={otherParticipant} size="md" showStatus />
+          </div>
         )}
-        <div className="flex-1 min-w-0">
-          <h2 className="font-semibold text-gray-900 truncate">{displayName}</h2>
+        <div
+          className="flex-1 min-w-0 cursor-pointer"
+          onClick={handleHeaderProfileClick}
+          title={`View ${otherParticipant?.name}'s profile`}
+        >
+          <h2 className="font-semibold text-gray-900 truncate hover:text-blue-600 transition-colors">
+            {displayName}
+          </h2>
           <p className={`text-sm ${statusColor}`}>{statusText}</p>
         </div>
         <button
@@ -101,7 +189,7 @@ export default function ChatWindow({
       </div>
 
       {/* Messages area */}
-      <div className="flex-1 overflow-y-auto p-4 bg-gray-50">
+      <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 bg-gray-50">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <svg
@@ -129,12 +217,25 @@ export default function ChatWindow({
                 (p) => p.id === message.senderId
               );
               return (
-                <MessageBubble
+                <div
                   key={message.id}
-                  message={message}
-                  isOwn={message.senderId === currentUser.id}
-                  sender={sender}
-                />
+                  ref={(el) => {
+                    if (el) {
+                      messageRefs.current.set(message.id, el);
+                    }
+                  }}
+                  className="transition-colors duration-500"
+                >
+                  <MessageBubble
+                    message={message}
+                    isOwn={message.senderId === currentUser.id}
+                    sender={sender}
+                    onReply={handleReply}
+                    onClickQuote={handleClickQuote}
+                    onClickSenderProfile={handleOpenProfile}
+                    allParticipants={conversation.participants}
+                  />
+                </div>
               );
             })}
             <div ref={messagesEndRef} />
@@ -143,7 +244,12 @@ export default function ChatWindow({
       </div>
 
       {/* Message input */}
-      <MessageInput onSendMessage={onSendMessage} />
+      <MessageInput
+        onSendMessage={handleSendMessage}
+        onSendImageMessage={handleSendImageMessage}
+        activeQuote={activeQuote}
+        onCancelQuote={handleCancelQuote}
+      />
     </div>
   );
 }

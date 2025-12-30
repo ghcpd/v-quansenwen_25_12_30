@@ -4,9 +4,10 @@ import Avatar from './Avatar';
 interface ContactPanelProps {
   conversation: Conversation | null;
   currentUser: User;
+  selectedUserId?: string | null; // New prop for specific user profile
 }
 
-export default function ContactPanel({ conversation, currentUser }: ContactPanelProps) {
+export default function ContactPanel({ conversation, currentUser, selectedUserId }: ContactPanelProps) {
   if (!conversation) {
     return (
       <div className="flex flex-col h-full bg-white border-l border-gray-200 items-center justify-center p-4">
@@ -31,11 +32,19 @@ export default function ContactPanel({ conversation, currentUser }: ContactPanel
     );
   }
 
-  const otherParticipant = conversation.participants.find(
-    (p) => p.id !== currentUser.id
-  );
+  // Find the user to display - either selectedUserId or default to other participant
+  let displayUser: User | undefined;
+  
+  if (selectedUserId) {
+    displayUser = conversation.participants.find(p => p.id === selectedUserId);
+  }
+  
+  // Fallback to other participant if selectedUserId not found or not provided
+  if (!displayUser) {
+    displayUser = conversation.participants.find(p => p.id !== currentUser.id);
+  }
 
-  if (!otherParticipant) {
+  if (!displayUser) {
     return null;
   }
 
@@ -62,21 +71,21 @@ export default function ContactPanel({ conversation, currentUser }: ContactPanel
 
       {/* Profile section */}
       <div className="flex flex-col items-center p-6">
-        <Avatar user={otherParticipant} size="lg" />
+        <Avatar user={displayUser} size="lg" />
         <h3 className="mt-4 text-lg font-semibold text-gray-900">
-          {otherParticipant.name}
+          {displayUser.name}
         </h3>
         <div className="flex items-center gap-2 mt-2">
           <span
-            className={`w-2 h-2 rounded-full ${statusColors[otherParticipant.status]}`}
+            className={`w-2 h-2 rounded-full ${statusColors[displayUser.status]}`}
           />
           <span className="text-sm text-gray-500">
-            {statusText[otherParticipant.status]}
+            {statusText[displayUser.status]}
           </span>
         </div>
-        {otherParticipant.lastSeen && otherParticipant.status === 'offline' && (
+        {displayUser.lastSeen && displayUser.status === 'offline' && (
           <p className="text-xs text-gray-400 mt-1">
-            Last seen {otherParticipant.lastSeen}
+            Last seen {displayUser.lastSeen}
           </p>
         )}
       </div>
@@ -147,7 +156,7 @@ export default function ContactPanel({ conversation, currentUser }: ContactPanel
           <div>
             <p className="text-xs text-gray-400">Email</p>
             <p className="text-sm text-gray-700">
-              {otherParticipant.name.toLowerCase().replace(' ', '.')}@example.com
+              {displayUser.name.toLowerCase().replace(' ', '.')}@example.com
             </p>
           </div>
           <div>

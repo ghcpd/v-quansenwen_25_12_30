@@ -1,0 +1,91 @@
+{
+  "summary": {
+    "total_features": 4,
+    "files_modified": 6,
+    "high_risk_changes": 3
+  },
+  "features": [
+    {
+      "id": 1,
+      "feature_name": "Quote (Reply) Messages",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": [
+        "src/types/index.ts",
+        "src/App.tsx",
+        "src/components/MessageBubble.tsx",
+        "src/components/MessageInput.tsx",
+        "src/components/ChatWindow.tsx"
+      ],
+      "ui_scope": "Message reply functionality with quote preview in input, quote block rendering in message bubbles, scroll-to-quoted-message",
+      "implementation_notes": "Added MessageQuote and ActiveQuote types. Reply button visible on hover. Reply preview bar in MessageInput with cancel option. Quote block rendered above message content with sender name and excerpt. Clicking quote block scrolls to original message with highlight effect.",
+      "regression_risk": "High"
+    },
+    {
+      "id": 2,
+      "feature_name": "Image Messages",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": [
+        "src/types/index.ts",
+        "src/App.tsx",
+        "src/components/MessageBubble.tsx",
+        "src/components/MessageInput.tsx",
+        "src/components/ConversationItem.tsx"
+      ],
+      "ui_scope": "Image attachment, preview before send, image message rendering, conversation list preview for images",
+      "implementation_notes": "Added MessageImage and PendingImage types. Attach image button with file picker (accept=image/*). Preview with thumbnail, filename, size, and remove option. 5MB size limit with error message. Images displayed in bubbles with click-to-open. Conversation list shows '🖼️ Image' or '🖼️ Image: caption' preview.",
+      "regression_risk": "High"
+    },
+    {
+      "id": 3,
+      "feature_name": "Emoji Sending",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": [
+        "src/components/MessageInput.tsx"
+      ],
+      "ui_scope": "Emoji picker button and popover with emoji grid",
+      "implementation_notes": "Added emoji button next to input. Popover with 32 common emojis in grid layout. Emoji inserted at cursor position in textarea. Picker closes on selection or click outside. Emojis sent as part of text messages (kind='text').",
+      "regression_risk": "Low"
+    },
+    {
+      "id": 4,
+      "feature_name": "Show User Profile",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": [
+        "src/App.tsx",
+        "src/components/ChatWindow.tsx",
+        "src/components/MessageBubble.tsx",
+        "src/components/ContactPanel.tsx"
+      ],
+      "ui_scope": "Profile entry points from chat header and message sender avatar/name",
+      "implementation_notes": "Added selectedProfileUserId state. Chat header avatar/name are clickable to open profile. Message sender avatar/name are clickable. ContactPanel updated to display specific user when selectedUserId is provided. On tablet/mobile, clicking entry points switches to contact panel view.",
+      "regression_risk": "Medium"
+    }
+  ],
+  "regression_checklist": [
+    {
+      "item": "Text messaging still works (Enter to send, Shift+Enter newline)",
+      "verified": true
+    },
+    {
+      "item": "No conversation selected state renders correctly",
+      "verified": true
+    },
+    {
+      "item": "Unread count behavior unchanged (mark as read on open)",
+      "verified": true
+    },
+    {
+      "item": "App remains responsive across desktop/tablet/mobile layouts",
+      "verified": true
+    }
+  ],
+  "backup_files_created": [
+    "src/types/index.ts.backup",
+    "src/App.tsx.backup",
+    "src/components/MessageBubble.tsx.backup",
+    "src/components/MessageInput.tsx.backup",
+    "src/components/ChatWindow.tsx.backup",
+    "src/components/ConversationItem.tsx.backup",
+    "src/components/ContactPanel.tsx.backup"
+  ]
+}
