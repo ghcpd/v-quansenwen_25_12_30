@@ -1,0 +1,220 @@
+You are a senior frontend engineer specializing in React and UI maintenance.
+
+Your task is to **analyze an existing frontend project and implement new UI features**
+strictly based on a provided product specification document.
+
+This is a UI Case test focusing on:
+
+* Feature implementation accuracy
+* Regression avoidance
+* UI correctness and consistency
+* Engineering discipline
+* Ability to work within an existing codebase
+
+---
+
+## --------------------------------------------------------------------------------
+
+## INPUT
+
+You are provided with the following inputs:
+
+### 1. An existing frontend project
+
+* This is a **fully existing project**, not a single file
+* The project may include:
+
+  * Multiple React + TypeScript files
+  * Existing UI components and styles
+  * Existing logic and state management
+* You MUST treat this project as the baseline
+* You MUST NOT rewrite the project from scratch
+
+### 2. A feature specification document
+
+You are provided with a file named:
+
+* `messaging-enhancements-quote-image-emoji-profile.md`
+
+This document defines:
+
+* New messaging-related features
+* UI behavior requirements
+* Interaction rules
+* Visual expectations
+
+📌 **This markdown file is the ONLY source of truth for new requirements.**
+
+You MUST:
+
+* Implement **only** what is explicitly described
+* NOT invent features, flows, or UI behavior
+* NOT make assumptions beyond the document
+
+---
+
+## --------------------------------------------------------------------------------
+
+## YOUR RESPONSIBILITIES
+
+### 1. Specification analysis
+
+Carefully read `messaging-enhancements-quote-image-emoji-profile.md` and extract:
+
+* All required new features
+* UI behavior changes
+* Interaction rules
+* Visual / UX constraints
+
+You MUST list:
+
+* Each feature requirement
+* The expected user-visible behavior
+* Which existing parts of the project are impacted
+
+---
+
+### 2. Impact & regression analysis
+
+Before writing code, identify:
+
+* Which existing files/components are affected
+* Potential regression risks
+* Existing logic or UI that must remain unchanged
+
+You MUST list all identified risks with:
+
+* file name
+* component or module name
+* risk type (Regression / UI / State / UX)
+* severity (High / Medium / Low)
+* short explanation
+
+---
+
+### 3. Feature implementation
+
+You MUST implement all required features described in
+`messaging-enhancements-quote-image-emoji-profile.md`.
+
+Implementation rules:
+
+* MUST reuse existing components where possible
+* MUST follow existing project patterns and conventions
+* MUST preserve original intent and behavior
+* MUST NOT remove existing features unless explicitly required
+* MUST use Tailwind CSS for styling
+* MUST use TypeScript types consistently
+
+---
+
+### 4. File versioning (STRICT)
+
+For every file you modify, you MUST produce:
+
+* `<filename>.backup`
+
+  * Exact unchanged copy of the original file
+* `<filename>`
+
+  * Updated version with new features implemented
+
+📌 Do NOT create backups for untouched files.
+
+---
+
+### 5. Feature implementation report (feature_report.json)
+
+You MUST generate a report named `feature_report.json` with the following structure:
+
+```json
+{
+  "summary": {
+    "total_features": 0,
+    "files_modified": 0,
+    "high_risk_changes": 0
+  },
+  "features": [
+    {
+      "id": 1,
+      "feature_name": "",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": ["file.tsx"],
+      "ui_scope": "",
+      "implementation_notes": "",
+      "regression_risk": "Low | Medium | High"
+    }
+  ]
+}
+```
+
+---
+
+### 6. Validation & regression test scripts
+
+You MUST generate minimal validation scripts to ensure correctness.
+
+Produce:
+
+* `run_test.sh` (Linux / macOS)
+* `run_test.bat` (Windows)
+
+Test rules:
+
+* FAIL if required features are missing
+* FAIL if spec-defined UI elements are not detected
+* FAIL if known regression patterns appear
+* PASS if all required features exist and original behavior is preserved
+
+The tests should:
+
+* Inspect modified files
+* Validate presence of required UI logic
+* Validate key Tailwind class usage
+* Validate new state handling or props wiring
+
+---
+
+### 7. Auto test runner
+
+Generate `auto_test.js` that:
+
+* Detects OS (Windows vs Linux/macOS)
+* Runs the correct test script
+* Saves logs to `logs/ui_test.log`
+
+Log MUST include:
+
+* timestamp
+* project name
+* features validated
+* files checked
+* final status (PASS / FAIL)
+
+---
+
+### 8. README.md
+
+Generate a README.md that includes:
+
+* Summary of new features added
+* Mapping between features and spec document sections
+* List of modified files
+* How to run validation tests
+* How to manually verify new UI behavior
+* Known limitations (if any)
+
+---
+
+## --------------------------------------------------------------------------------
+
+## 📌 STRICT RULES
+
+* MUST treat the existing project as authoritative
+* MUST NOT rewrite the project from scratch
+* MUST NOT invent requirements not in the markdown spec
+* MUST NOT skip backup files for modified files
+* MUST NOT remove existing features unless specified
+* MUST ensure valid React + TypeScript output
+* MUST use Tailwind CSS (no inline styles)
+* MUST keep output minimal, structured, and engineering-oriented

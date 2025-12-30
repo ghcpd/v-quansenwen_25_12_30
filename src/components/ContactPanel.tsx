@@ -4,9 +4,10 @@ import Avatar from './Avatar';
 interface ContactPanelProps {
   conversation: Conversation | null;
   currentUser: User;
+  profileUser?: User;
 }
 
-export default function ContactPanel({ conversation, currentUser }: ContactPanelProps) {
+export default function ContactPanel({ conversation, currentUser, profileUser }: ContactPanelProps) {
   if (!conversation) {
     return (
       <div className="flex flex-col h-full bg-white border-l border-gray-200 items-center justify-center p-4">
@@ -31,7 +32,7 @@ export default function ContactPanel({ conversation, currentUser }: ContactPanel
     );
   }
 
-  const otherParticipant = conversation.participants.find(
+  const otherParticipant = profileUser || conversation?.participants.find(
     (p) => p.id !== currentUser.id
   );
 

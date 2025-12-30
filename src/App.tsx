@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { Conversation, Message } from './types';
+import { Conversation, Message, MessageImage, MessageQuote } from './types';
 import {
   currentUser,
   conversations as initialConversations,
@@ -15,6 +15,7 @@ export default function App() {
   const [messages, setMessages] = useState<Record<string, Message[]>>(initialMessages);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [showMobilePanel, setShowMobilePanel] = useState<'list' | 'chat' | 'contact'>('list');
+  const [selectedProfileUserId, setSelectedProfileUserId] = useState<string | null>(null);
 
   // Get active conversation
   const activeConversation = conversations.find((c) => c.id === activeConversationId) || null;
@@ -41,8 +42,10 @@ export default function App() {
 
   // Handle sending a message
   const handleSendMessage = useCallback(
-    (content: string) => {
+    (content: string, image?: MessageImage, quote?: MessageQuote) => {
       if (!activeConversationId) return;
+
+      const messageKind = image ? 'image' : 'text';
 
       const newMessage: Message = {
         id: generateId(),
@@ -51,6 +54,9 @@ export default function App() {
         content,
         timestamp: new Date().toISOString(),
         isRead: false,
+        kind: messageKind as 'text' | 'image',
+        ...(image && { image }),
+        ...(quote && { quote }),
       };
 
       // Add message to messages list
@@ -81,6 +87,17 @@ export default function App() {
     }
   }, [showMobilePanel]);
 
+  // Handle viewing user profile
+  const handleViewProfile = useCallback((userId: string) => {
+    setSelectedProfileUserId(userId);
+    setShowMobilePanel('contact');
+  }, []);
+
+  // Get the user for the profile panel
+  const profileUser = selectedProfileUserId
+    ? activeConversation?.participants.find((p) => p.id === selectedProfileUserId)
+    : activeConversation?.participants.find((p) => p.id !== currentUser.id);
+
   return (
     <div className="h-screen w-screen flex bg-gray-100 overflow-hidden">
       {/* Desktop layout - 3 columns */}
@@ -102,6 +119,7 @@ export default function App() {
             messages={activeMessages}
             currentUser={currentUser}
             onSendMessage={handleSendMessage}
+            onViewProfile={handleViewProfile}
           />
         </div>
 
@@ -110,6 +128,7 @@ export default function App() {
           <ContactPanel
             conversation={activeConversation}
             currentUser={currentUser}
+            profileUser={profileUser}
           />
         </div>
       </div>
@@ -143,6 +162,7 @@ export default function App() {
               <ContactPanel
                 conversation={activeConversation}
                 currentUser={currentUser}
+                profileUser={profileUser}
               />
             </div>
           ) : (
@@ -163,6 +183,7 @@ export default function App() {
                 messages={activeMessages}
                 currentUser={currentUser}
                 onSendMessage={handleSendMessage}
+                onViewProfile={handleViewProfile}
               />
             </div>
           )}
@@ -220,6 +241,7 @@ export default function App() {
               messages={activeMessages}
               currentUser={currentUser}
               onSendMessage={handleSendMessage}
+              onViewProfile={handleViewProfile}
             />
           </div>
         </div>
@@ -242,6 +264,7 @@ export default function App() {
             <ContactPanel
               conversation={activeConversation}
               currentUser={currentUser}
+              profileUser={profileUser}
             />
           </div>
         </div>
