@@ -24,9 +24,32 @@ export default function ConversationItem({
     ? conversation.groupName
     : otherParticipant?.name || 'Unknown';
 
-  const lastMessagePreview = conversation.lastMessage
-    ? truncateText(conversation.lastMessage.content, 40)
-    : 'No messages yet';
+  // Get last message preview based on message kind
+  const getLastMessagePreview = (): string => {
+    if (!conversation.lastMessage) {
+      return 'No messages yet';
+    }
+
+    const message = conversation.lastMessage;
+    const messageKind = message.kind || 'text';
+
+    if (messageKind === 'image') {
+      // Image message preview
+      if (message.content && message.content.trim()) {
+        // Has caption
+        const preview = `🖼️ Image: ${message.content}`;
+        return truncateText(preview, 40);
+      } else {
+        // No caption
+        return '🖼️ Image';
+      }
+    }
+
+    // Text message - existing behavior
+    return truncateText(message.content, 40);
+  };
+
+  const lastMessagePreview = getLastMessagePreview();
 
   const lastMessageTime = conversation.lastMessage
     ? formatTime(conversation.lastMessage.timestamp)

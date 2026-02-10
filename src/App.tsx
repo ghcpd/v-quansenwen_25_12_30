@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { Conversation, Message } from './types';
+import { Conversation, Message, ActiveQuote, PendingImage } from './types';
 import {
   currentUser,
   conversations as initialConversations,
@@ -15,6 +15,7 @@ export default function App() {
   const [messages, setMessages] = useState<Record<string, Message[]>>(initialMessages);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [showMobilePanel, setShowMobilePanel] = useState<'list' | 'chat' | 'contact'>('list');
+  const [selectedProfileUserId, setSelectedProfileUserId] = useState<string | null>(null);
 
   // Get active conversation
   const activeConversation = conversations.find((c) => c.id === activeConversationId) || null;
@@ -24,6 +25,7 @@ export default function App() {
   const handleSelectConversation = useCallback((id: string) => {
     setActiveConversationId(id);
     setShowMobilePanel('chat');
+    setSelectedProfileUserId(null); // Reset selected profile when changing conversation
 
     // Mark conversation as read
     setConversations((prev) =>
@@ -39,9 +41,9 @@ export default function App() {
     }));
   }, []);
 
-  // Handle sending a message
+  // Handle sending a text message (with optional quote)
   const handleSendMessage = useCallback(
-    (content: string) => {
+    (content: string, quote?: ActiveQuote | null) => {
       if (!activeConversationId) return;
 
       const newMessage: Message = {
@@ -51,6 +53,14 @@ export default function App() {
         content,
         timestamp: new Date().toISOString(),
         isRead: false,
+        kind: 'text',
+        quote: quote ? {
+          messageId: quote.messageId,
+          senderId: quote.senderId,
+          kind: quote.kind,
+          previewText: quote.previewText,
+          previewImageUrl: quote.previewImageUrl,
+        } : undefined,
       };
 
       // Add message to messages list
@@ -71,10 +81,74 @@ export default function App() {
     [activeConversationId]
   );
 
+  // Handle sending an image message (with optional quote)
+  const handleSendImageMessage = useCallback(
+    (image: PendingImage, caption: string, quote?: ActiveQuote | null) => {
+      if (!activeConversationId) return;
+
+      // Read file as data URL for persistence
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result as string;
+
+        const newMessage: Message = {
+          id: generateId(),
+          conversationId: activeConversationId,
+          senderId: currentUser.id,
+          content: caption,
+          timestamp: new Date().toISOString(),
+          isRead: false,
+          kind: 'image',
+          image: {
+            url: dataUrl,
+            mimeType: image.mimeType,
+            fileName: image.fileName,
+            sizeBytes: image.sizeBytes,
+          },
+          quote: quote ? {
+            messageId: quote.messageId,
+            senderId: quote.senderId,
+            kind: quote.kind,
+            previewText: quote.previewText,
+            previewImageUrl: quote.previewImageUrl,
+          } : undefined,
+        };
+
+        // Add message to messages list
+        setMessages((prev) => ({
+          ...prev,
+          [activeConversationId]: [...(prev[activeConversationId] || []), newMessage],
+        }));
+
+        // Update conversation's last message
+        setConversations((prev) =>
+          prev.map((conv) =>
+            conv.id === activeConversationId
+              ? { ...conv, lastMessage: newMessage }
+              : conv
+          )
+        );
+      };
+
+      reader.readAsDataURL(image.file);
+    },
+    [activeConversationId]
+  );
+
+  // Handle opening user profile
+  const handleOpenProfile = useCallback((userId: string) => {
+    setSelectedProfileUserId(userId);
+    // On tablet/mobile, switch to contact panel
+    if (window.innerWidth < 1024) {
+      setShowMobilePanel('contact');
+    }
+  }, []);
+
   // Handle mobile back navigation
   const handleMobileBack = useCallback(() => {
     if (showMobilePanel === 'contact') {
       setShowMobilePanel('chat');
+      setSelectedProfileUserId(null);
     } else {
       setShowMobilePanel('list');
       setActiveConversationId(null);
@@ -102,6 +176,8 @@ export default function App() {
             messages={activeMessages}
             currentUser={currentUser}
             onSendMessage={handleSendMessage}
+            onSendImageMessage={handleSendImageMessage}
+            onOpenProfile={handleOpenProfile}
           />
         </div>
 
@@ -110,6 +186,7 @@ export default function App() {
           <ContactPanel
             conversation={activeConversation}
             currentUser={currentUser}
+            selectedUserId={selectedProfileUserId}
           />
         </div>
       </div>
@@ -132,7 +209,10 @@ export default function App() {
             <div className="h-full">
               <div className="absolute top-3 left-3 z-10">
                 <button
-                  onClick={() => setShowMobilePanel('chat')}
+                  onClick={() => {
+                    setShowMobilePanel('chat');
+                    setSelectedProfileUserId(null);
+                  }}
                   className="p-2 bg-white rounded-full shadow hover:bg-gray-100"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,6 +223,7 @@ export default function App() {
               <ContactPanel
                 conversation={activeConversation}
                 currentUser={currentUser}
+                selectedUserId={selectedProfileUserId}
               />
             </div>
           ) : (
@@ -163,6 +244,8 @@ export default function App() {
                 messages={activeMessages}
                 currentUser={currentUser}
                 onSendMessage={handleSendMessage}
+                onSendImageMessage={handleSendImageMessage}
+                onOpenProfile={handleOpenProfile}
               />
             </div>
           )}
@@ -220,6 +303,8 @@ export default function App() {
               messages={activeMessages}
               currentUser={currentUser}
               onSendMessage={handleSendMessage}
+              onSendImageMessage={handleSendImageMessage}
+              onOpenProfile={handleOpenProfile}
             />
           </div>
         </div>
@@ -242,6 +327,7 @@ export default function App() {
             <ContactPanel
               conversation={activeConversation}
               currentUser={currentUser}
+              selectedUserId={selectedProfileUserId}
             />
           </div>
         </div>
