@@ -1,0 +1,64 @@
+{
+  "summary": {
+    "total_features": 4,
+    "files_modified": 6,
+    "high_risk_changes": 2
+  },
+  "features": [
+    {
+      "id": 1,
+      "feature_name": "Quote / Reply Messages",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": [
+        "src/types/index.ts",
+        "src/App.tsx",
+        "src/components/MessageInput.tsx",
+        "src/components/MessageBubble.tsx",
+        "src/components/ChatWindow.tsx"
+      ],
+      "ui_scope": "Message input area (reply preview bar), message bubbles (quote block, reply button), quote click-to-scroll navigation",
+      "implementation_notes": "Added MessageQuote interface to types. MessageInput shows reply preview bar with cancel button when replying. MessageBubble renders quote block above content with sender name and preview. Reply button appears on hover (desktop) or always visible (mobile). Clicking quote block scrolls to original message with highlight animation. Reply data flows via custom events between components.",
+      "regression_risk": "Medium"
+    },
+    {
+      "id": 2,
+      "feature_name": "Image Messages",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": [
+        "src/types/index.ts",
+        "src/App.tsx",
+        "src/components/MessageInput.tsx",
+        "src/components/MessageBubble.tsx",
+        "src/components/ConversationItem.tsx"
+      ],
+      "ui_scope": "Message input (attach image button, image preview with file info), message bubbles (image display with optional caption), conversation list (image message preview text)",
+      "implementation_notes": "Added MessageImage interface and Message.kind field. MessageInput includes file picker with image validation (5MB max, image types only). Preview shows thumbnail, filename, size, and dimensions. Images use Data URLs for storage. MessageBubble renders images with preserved aspect ratio, clickable to open in new tab. ConversationItem shows '🖼️ Image' or '🖼️ Image: caption' for last message preview.",
+      "regression_risk": "Medium"
+    },
+    {
+      "id": 3,
+      "feature_name": "Emoji Picker",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": [
+        "src/components/MessageInput.tsx"
+      ],
+      "ui_scope": "Message input area (emoji button with popover picker)",
+      "implementation_notes": "Added emoji button next to image attach button. Clicking opens popover with 30 emoji in 6-column grid. Selecting emoji inserts at textarea caret position. Popover closes on emoji selection or clicking outside. Emoji sent as part of text messages (kind='text'). Uses useRef and useEffect for click-outside detection.",
+      "regression_risk": "Low"
+    },
+    {
+      "id": 4,
+      "feature_name": "Profile View Entry Points",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": [
+        "src/App.tsx",
+        "src/components/ChatWindow.tsx",
+        "src/components/MessageBubble.tsx",
+        "src/components/ContactPanel.tsx"
+      ],
+      "ui_scope": "Chat header (avatar and name clickable), message bubbles (sender avatar and name clickable), contact panel (shows selected user profile)",
+      "implementation_notes": "Added selectedProfileUserId state in App.tsx and handleViewProfile callback. ChatWindow header avatar/name are buttons calling onViewProfile. MessageBubble sender avatar/name call onViewProfile. ContactPanel accepts profileUser prop to show specific user. On desktop, updates right panel content. On mobile/tablet, switches to contact panel view.",
+      "regression_risk": "Low"
+    }
+  ]
+}

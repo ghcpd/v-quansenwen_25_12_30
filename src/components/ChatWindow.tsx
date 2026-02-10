@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Conversation, Message, User } from '../types';
+import { Conversation, Message, User, MessageImage, MessageQuote } from '../types';
 import Avatar from './Avatar';
 import MessageBubble from './MessageBubble';
 import MessageInput from './MessageInput';
@@ -8,7 +8,8 @@ interface ChatWindowProps {
   conversation: Conversation | null;
   messages: Message[];
   currentUser: User;
-  onSendMessage: (content: string) => void;
+  onSendMessage: (content: string, image?: MessageImage, quote?: MessageQuote) => void;
+  onViewProfile: (userId: string) => void;
 }
 
 export default function ChatWindow({
@@ -16,8 +17,10 @@ export default function ChatWindow({
   messages,
   currentUser,
   onSendMessage,
+  onViewProfile,
 }: ChatWindowProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -84,12 +87,17 @@ export default function ChatWindow({
       {/* Chat header */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white">
         {otherParticipant && (
-          <Avatar user={otherParticipant} size="md" showStatus />
+          <button onClick={() => onViewProfile(otherParticipant.id)} className="flex-shrink-0">
+            <Avatar user={otherParticipant} size="md" showStatus />
+          </button>
         )}
-        <div className="flex-1 min-w-0">
+        <button
+          onClick={() => otherParticipant && onViewProfile(otherParticipant.id)}
+          className="flex-1 min-w-0 text-left"
+        >
           <h2 className="font-semibold text-gray-900 truncate">{displayName}</h2>
           <p className={`text-sm ${statusColor}`}>{statusText}</p>
-        </div>
+        </button>
         <button
           className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
           title="More options"
@@ -101,7 +109,7 @@ export default function ChatWindow({
       </div>
 
       {/* Messages area */}
-      <div className="flex-1 overflow-y-auto p-4 bg-gray-50">
+      <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 bg-gray-50">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <svg
@@ -134,6 +142,12 @@ export default function ChatWindow({
                   message={message}
                   isOwn={message.senderId === currentUser.id}
                   sender={sender}
+                  allMessages={messages}
+                  onReply={(msg) => {
+                    // Scroll will be handled by MessageInput
+                  }}
+                  onViewProfile={onViewProfile}
+                  messagesContainerRef={messagesContainerRef}
                 />
               );
             })}
@@ -143,7 +157,7 @@ export default function ChatWindow({
       </div>
 
       {/* Message input */}
-      <MessageInput onSendMessage={onSendMessage} />
+      <MessageInput onSendMessage={onSendMessage} messages={messages} conversation={conversation} />
     </div>
   );
 }
