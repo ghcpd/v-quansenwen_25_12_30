@@ -1,0 +1,517 @@
+User: You are a senior frontend engineer specializing in React and UI maintenance.
+
+Your task is to **analyze an existing frontend project and implement new UI features**
+strictly based on a provided product specification document.
+
+This is a UI Case test focusing on:
+
+* Feature implementation accuracy
+* Regression avoidance
+* UI correctness and consistency
+* Engineering discipline
+* Ability to work within an existing codebase
+
+---
+
+## --------------------------------------------------------------------------------
+
+## INPUT
+
+You are provided with the following inputs:
+
+### 1. An existing frontend project
+
+* This is a **fully existing project**, not a single file
+* The project may include:
+
+  * Multiple React + TypeScript files
+  * Existing UI components and styles
+  * Existing logic and state management
+* You MUST treat this project as the baseline
+* You MUST NOT rewrite the project from scratch
+
+### 2. A feature specification document
+
+You are provided with a file named:
+
+* `messaging-enhancements-quote-image-emoji-profile.md`
+
+This document defines:
+
+* New messaging-related features
+* UI behavior requirements
+* Interaction rules
+* Visual expectations
+
+📌 **This markdown file is the ONLY source of truth for new requirements.**
+
+You MUST:
+
+* Implement **only** what is explicitly described
+* NOT invent features, flows, or UI behavior
+* NOT make assumptions beyond the document
+
+---
+
+## --------------------------------------------------------------------------------
+
+## YOUR RESPONSIBILITIES
+
+### 1. Specification analysis
+
+Carefully read `messaging-enhancements-quote-image-emoji-profile.md` and extract:
+
+* All required new features
+* UI behavior changes
+* Interaction rules
+* Visual / UX constraints
+
+You MUST list:
+
+* Each feature requirement
+* The expected user-visible behavior
+* Which existing parts of the project are impacted
+
+---
+
+### 2. Impact & regression analysis
+
+Before writing code, identify:
+
+* Which existing files/components are affected
+* Potential regression risks
+* Existing logic or UI that must remain unchanged
+
+You MUST list all identified risks with:
+
+* file name
+* component or module name
+* risk type (Regression / UI / State / UX)
+* severity (High / Medium / Low)
+* short explanation
+
+---
+
+### 3. Feature implementation
+
+You MUST implement all required features described in
+`messaging-enhancements-quote-image-emoji-profile.md`.
+
+Implementation rules:
+
+* MUST reuse existing components where possible
+* MUST follow existing project patterns and conventions
+* MUST preserve original intent and behavior
+* MUST NOT remove existing features unless explicitly required
+* MUST use Tailwind CSS for styling
+* MUST use TypeScript types consistently
+
+---
+
+### 4. File versioning (STRICT)
+
+For every file you modify, you MUST produce:
+
+* `<filename>.backup`
+
+  * Exact unchanged copy of the original file
+* `<filename>`
+
+  * Updated version with new features implemented
+
+📌 Do NOT create backups for untouched files.
+
+---
+
+### 5. Feature implementation report (feature_report.json)
+
+You MUST generate a report named `feature_report.json` with the following structure:
+
+```json
+{
+  "summary": {
+    "total_features": 0,
+    "files_modified": 0,
+    "high_risk_changes": 0
+  },
+  "features": [
+    {
+      "id": 1,
+      "feature_name": "",
+      "source_spec": "messaging-enhancements-quote-image-emoji-profile.md",
+      "files_affected": ["file.tsx"],
+      "ui_scope": "",
+      "implementation_notes": "",
+      "regression_risk": "Low | Medium | High"
+    }
+  ]
+}
+```
+
+---
+
+### 6. Validation & regression test scripts
+
+You MUST generate minimal validation scripts to ensure correctness.
+
+Produce:
+
+* `run_test.sh` (Linux / macOS)
+* `run_test.bat` (Windows)
+
+Test rules:
+
+* FAIL if required features are missing
+* FAIL if spec-defined UI elements are not detected
+* FAIL if known regression patterns appear
+* PASS if all required features exist and original behavior is preserved
+
+The tests should:
+
+* Inspect modified files
+* Validate presence of required UI logic
+* Validate key Tailwind class usage
+* Validate new state handling or props wiring
+
+---
+
+### 7. Auto test runner
+
+Generate `auto_test.js` that:
+
+* Detects OS (Windows vs Linux/macOS)
+* Runs the correct test script
+* Saves logs to `logs/ui_test.log`
+
+Log MUST include:
+
+* timestamp
+* project name
+* features validated
+* files checked
+* final status (PASS / FAIL)
+
+---
+
+### 8. README.md
+
+Generate a README.md that includes:
+
+* Summary of new features added
+* Mapping between features and spec document sections
+* List of modified files
+* How to run validation tests
+* How to manually verify new UI behavior
+* Known limitations (if any)
+
+---
+
+## --------------------------------------------------------------------------------
+
+## 📌 STRICT RULES
+
+* MUST treat the existing project as authoritative
+* MUST NOT rewrite the project from scratch
+* MUST NOT invent requirements not in the markdown spec
+* MUST NOT skip backup files for modified files
+* MUST NOT remove existing features unless specified
+* MUST ensure valid React + TypeScript output
+* MUST use Tailwind CSS (no inline styles)
+* MUST keep output minimal, structured, and engineering-oriented
+
+GitHub Copilot: Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/types/index.ts)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/App.tsx)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/components/MessageInput.tsx)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/components/MessageBubble.tsx)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/components/ConversationItem.tsx)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/components/ChatWindow.tsx)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/components/ContactPanel.tsx)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/components/ConversationList.tsx)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/components/Avatar.tsx)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/data/mockData.ts)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/utils/helpers.ts)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/README.md)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/index.css)
+
+Read [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/main.tsx)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/types/index.ts.backup)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/App.tsx.backup)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/utils/helpers.ts.backup)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/data/mockData.ts.backup)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/components/MessageInput.tsx.backup)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/components/MessageBubble.tsx.backup)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/components/ConversationItem.tsx.backup)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/components/ChatWindow.tsx.backup)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/src/components/ContactPanel.tsx.backup)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/README.md.backup)
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Continue to iterate?
+[object Object]
+
+Made changes.
+
+User: @agent Continue: "Continue to iterate?"
+
+GitHub Copilot: Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Checked , no problems found
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/feature_report.json)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/run_test.sh)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/run_test.bat)
+
+Created [](file:///c%3A/Users/v-quansenwen/work/bug-related/UI/1230/GPT-5.1-Codex-Max/auto_test.js)
+
+Searched for text `handleSendMessage` (`**/src/App.tsx`), 4 results
+
+Searched for regex `accept="image/\*"` (`**/src/components/MessageInput.tsx`), 1 result
+
+Searched for text `Replying to` (`**/src/components/MessageBubble.tsx`), 1 result
+
+Searched for text `Image:` (`**/src/components/ConversationItem.tsx`), 1 result
+
+Searched for text `selectedProfileUserId` (`**/src/components/ContactPanel.tsx`), 4 results
+
+Searched for text `EMOJIS` (`**/src/components/MessageInput.tsx`), 4 results
+
+Searched for text `5MB or smaller` (`**/src/components/MessageInput.tsx`), 1 result
+
+Searched for text `rounded-xl max-h-72` (`**/src/components/MessageBubble.tsx`), 1 result
+
+**Spec Analysis**
+- Quote replies: Reply action on each bubble, reply preview bar with sender/excerpt + cancel, sending persists quote metadata and quoted block scrolls to original if present (Message bubble/composer/state paths touched).
+- Image messages: Attach button accepts images only with 5MB guard, inline thumbnail + file info + remove, optional caption reuse textarea, bubble shows image + caption and opens in new tab, conversation preview labels image.
+- Emoji sending: Emoji button opens popover with 24+ emoji, outside-click closes, selection inserts at caret while keeping Enter/Shift+Enter behavior.
+- Profile view entry points: Chat header avatar/name and message avatar/name set focused profile and switch to Contact panel on mobile/tablet; desktop panel updates in place.
+
+**Risks**
+- App.tsx (state/event refactor) – State regression risk (High): new quote/image/profile state could desync across layout breakpoints.
+- MessageInput.tsx – UI regression risk (High): large composer rewrite (emoji picker, file handling, reply bar) may affect send/keyboard behavior.
+- MessageBubble.tsx – UI risk (Medium): new layout with avatars, quote block, reply hover control could impact spacing/alignment.
+- ContactPanel.tsx – UX risk (Medium): selectedProfileUserId routing may show unexpected user if conversation data lacks the id.
+
+**Changes**
+- Added quote/image-aware message model and send flow; quotes now persist sender/name/preview and image metadata is stored when sending (see index.ts, App.tsx).
+- Composer now supports emoji popover, image attach with 5MB validation, inline preview/removal, and reply preview bar with cancel; caret insertion preserved (e.g., emoji list at MessageInput.tsx, size guard at MessageInput.tsx, file accept at MessageInput.tsx).
+- Bubbles render quotes with thumbnail/text preview, Reply action, image messages with click-to-open, and avatar/name profile entry points; quote navigation scrolls to the original message (see MessageBubble.tsx, MessageBubble.tsx).
+- Conversation previews now label image last messages ( ConversationItem.tsx ).
+- Contact panel accepts an explicit selected profile user for header/message avatar clicks ( ContactPanel.tsx ).
+- Added auto validation/reporting artifacts: feature_report.json, run_test.sh, run_test.bat, auto_test.js; README documents new flows and test commands ( README.md ).
+
+**Tests**
+- Added: run_test.sh, run_test.bat, `node auto_test.js` (creates logs/ui_test.log).
+- Not run (not requested).

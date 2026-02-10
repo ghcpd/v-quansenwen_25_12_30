@@ -109,9 +109,16 @@ pnpm preview
 - ✅ Message timestamps
 - ✅ Read/unread indicators (✓/✓✓)
 - ✅ Auto-scroll to latest message
+- ✅ Quoted replies with scroll-back
+- ✅ Image messages with captions and previews
+- ✅ Inline emoji picker and insertion
+- ✅ Contact/profile view from chat header and message avatars
 
 ### Message Input
 - ✅ Text input with send button
+- ✅ Emoji picker with 24+ emoji and caret insertion
+- ✅ Image attachment with preview, caption, and 5MB guard
+- ✅ Reply preview bar with cancel control
 - ✅ Enter to send (Shift+Enter for new line)
 - ✅ Disabled state when no conversation selected
 
@@ -139,10 +146,46 @@ pnpm preview
 1. **No backend/persistence** - All data is mock data stored in React state. Refreshing the page resets to initial data.
 2. **No real-time updates** - Messages are only added locally; no WebSocket or polling implementation.
 3. **No user authentication** - Current user is hardcoded in mock data.
-4. **No file/media sharing** - Only text messages are supported.
+4. **Limited media sharing** - Only inline images are supported (no video/audio/files).
 5. **No message editing/deletion** - Messages cannot be modified after sending.
 6. **No typing indicators** - No real-time typing status.
 7. **Quick action buttons are UI-only** - Call/video/files buttons don't have functionality.
+
+## Enhancements (messaging-enhancements-quote-image-emoji-profile.md)
+
+- Quoted replies: per-message Reply action, reply preview bar, quoted blocks with scroll-to-original.
+- Image messages: attach, preview (name/size), optional caption, send, and open in new tab; conversation preview shows image label.
+- Emoji sending: emoji launcher with 24+ emoji and outside-click close.
+- Profile entry points: chat header and message avatars/names focus the Contact panel (desktop/tablet/mobile aware).
+
+## Modified Files
+
+- src/types/index.ts
+- src/utils/helpers.ts
+- src/App.tsx
+- src/components/ChatWindow.tsx
+- src/components/MessageInput.tsx
+- src/components/MessageBubble.tsx
+- src/components/ConversationItem.tsx
+- src/components/ContactPanel.tsx
+- README.md
+- feature_report.json
+- run_test.sh / run_test.bat / auto_test.js
+
+## Validation
+
+Run automated checks:
+
+- Linux/macOS: `./run_test.sh`
+- Windows: `run_test.bat`
+- Cross-platform wrapper: `node auto_test.js`
+
+## Manual Verification
+
+- Reply: use Reply on any message, confirm preview bar, send, and click quoted block to scroll to original.
+- Image: attach PNG/JPG/WebP <=5MB, confirm inline preview, send with/without caption, open image in new tab; ensure >5MB is rejected.
+- Emoji: open emoji picker, insert emoji mid-text, send message showing emoji.
+- Profile: click chat header avatar/name and any message avatar/name to load that user in the Contact panel; on mobile/tablet, ensure contact view shows after click.
 
 ## Browser Support
 

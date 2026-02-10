@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Conversation, Message, User } from '../types';
+import { useEffect, useRef, useCallback } from 'react';
+import { Conversation, Message, QuoteDraft, SelectedImage, User } from '../types';
 import Avatar from './Avatar';
 import MessageBubble from './MessageBubble';
 import MessageInput from './MessageInput';
@@ -8,7 +8,13 @@ interface ChatWindowProps {
   conversation: Conversation | null;
   messages: Message[];
   currentUser: User;
-  onSendMessage: (content: string) => void;
+  onSendMessage: (payload: { content: string; kind: 'text' | 'image'; image?: SelectedImage }) => void;
+  onReply: (message: Message, senderName: string) => void;
+  activeQuote: QuoteDraft | null;
+  pendingImage: SelectedImage | null;
+  onPendingImageChange: (image: SelectedImage | null) => void;
+  onCancelReply: () => void;
+  onViewProfile: (userId: string) => void;
 }
 
 export default function ChatWindow({
@@ -16,8 +22,30 @@ export default function ChatWindow({
   messages,
   currentUser,
   onSendMessage,
+  onReply,
+  activeQuote,
+  pendingImage,
+  onPendingImageChange,
+  onCancelReply,
+  onViewProfile,
 }: ChatWindowProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messageRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const registerMessageRef = useCallback((id: string) => (el: HTMLDivElement | null) => {
+    if (el) {
+      messageRefs.current[id] = el;
+    } else {
+      delete messageRefs.current[id];
+    }
+  }, []);
+
+  const scrollToMessage = useCallback((messageId: string) => {
+    const target = messageRefs.current[messageId];
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, []);
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -84,12 +112,21 @@ export default function ChatWindow({
       {/* Chat header */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white">
         {otherParticipant && (
-          <Avatar user={otherParticipant} size="md" showStatus />
+          <button
+            onClick={() => onViewProfile(otherParticipant.id)}
+            className="flex items-center gap-3 focus:outline-none"
+            title="View profile"
+          >
+            <Avatar user={otherParticipant} size="md" showStatus />
+          </button>
         )}
-        <div className="flex-1 min-w-0">
+        <button
+          onClick={() => otherParticipant && onViewProfile(otherParticipant.id)}
+          className="flex-1 min-w-0 text-left"
+        >
           <h2 className="font-semibold text-gray-900 truncate">{displayName}</h2>
           <p className={`text-sm ${statusColor}`}>{statusText}</p>
-        </div>
+        </button>
         <button
           className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
           title="More options"
@@ -131,9 +168,14 @@ export default function ChatWindow({
               return (
                 <MessageBubble
                   key={message.id}
+                  messageRef={registerMessageRef(message.id)}
                   message={message}
                   isOwn={message.senderId === currentUser.id}
                   sender={sender}
+                  showSender={conversation.isGroup}
+                  onReply={() => onReply(message, sender?.name || 'Unknown')}
+                  onQuoteNavigate={scrollToMessage}
+                  onViewProfile={onViewProfile}
                 />
               );
             })}
@@ -143,7 +185,14 @@ export default function ChatWindow({
       </div>
 
       {/* Message input */}
-      <MessageInput onSendMessage={onSendMessage} />
+      <MessageInput
+        onSendMessage={onSendMessage}
+        disabled={!conversation}
+        activeQuote={activeQuote}
+        onCancelReply={onCancelReply}
+        pendingImage={pendingImage}
+        onPendingImageChange={onPendingImageChange}
+      />
     </div>
   );
 }
